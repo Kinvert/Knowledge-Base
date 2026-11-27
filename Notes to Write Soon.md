@@ -12,6 +12,17 @@
 - **Add [[DBSCAN]]:** four notes already point to it, including [[KMeans]] and [[UMAP]]. Walk a small point set through core, border, and noise classification; change the distance scale and show when two clusters merge.
 - **Add [[GTSAM]]:** [[Bundle Adjustment]], [[Factor Graph]], [[Pose Graph Optimization]], and [[g2o]] already point to it. Solve a short pose chain with and without a prior, then add a loop constraint. Compare a batch update with incremental relinearization; distinguish the measurement model from the inference library.
 
+### New notes to write
+
+- [[Particle Filter]] — Track two possible robot locations in a corridor with identical doors. Work through prediction, likelihood weighting, and resampling; show how resampling too early can erase the correct hypothesis. Connect [[Bayes Filter]] to the planned [[AMCL]] note.
+- [[Static Timing Analysis]] — Read one register-to-register timing report: clock arrival, data arrival, required time, and slack. Show why a longer clock period can fix a setup violation but generally not a hold violation. Contrast with [[Clock Domain Crossing]].
+- [[Gauge R&R]] — Have two operators measure the same set of pins twice. Separate part-to-part variation, repeatability, and reproducibility; use a reference pin to show why repeatability does not establish accuracy. Build on [[From CAD Dimension to Inspected Part]].
+- [[Reward Shaping]] — Give a gridworld agent a progress bonus that makes circling profitable. Calculate the discounted return for that loop under both the bonus and potential-based shaping; explain when shaping preserves the optimal policy. Connect [[Reward Function]] and [[RL Return]].
+- [[DDR5]] — Derive why DDR5-6000 CL30 and DDR5-5600 CL28 both imply 10 ns of CAS latency despite different peak bandwidths. Trace a [[CPU Cache]] miss to show what CAS latency leaves out.
+- [[ROCm]] — Trace a [[PyTorch]] matrix multiplication on an AMD GPU through framework dispatch, a math library, the HIP runtime, and the driver. Explain why `torch.cuda` is also the device API on a ROCm build.
+- [[AMQP]] — Trace one [[RabbitMQ]] job using AMQP 0-9-1: the worker performs it, then disconnects before acknowledging it. Separate publisher confirms, consumer acknowledgments, and possible redelivery; distinguish the example from AMQP 1.0.
+- [[Verilator]] — Simulate a small FIFO with simultaneous reads and writes at its full and empty boundaries. Inspect the waveform against the specified behavior; distinguish what the [[Verilog]] simulation checks from FPGA timing closure and metastability.
+
 ## Robotics fundamentals backlog
 
 Focus on worked examples, implementation decisions, and failure diagnosis alongside the existing concept comparisons. Choose locations before creating new notes; expand existing notes where indicated.
