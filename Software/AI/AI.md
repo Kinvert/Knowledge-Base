@@ -3,6 +3,7 @@
 [[Software]]
 [[LLM]]
 [[Local AI]]
+[[Vision Foundation Models]]
 [[Search LLM]]
 [[Agentic Coding Loops]]
 

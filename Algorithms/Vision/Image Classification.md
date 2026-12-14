@@ -139,7 +139,7 @@ Instead of training from scratch, models pre-trained on large datasets (like Ima
 
 - [[Object Detection]]
 - [[Semantic Segmentation]]
-- [[Vision Transformers]]
+- [[ViT]] (Vision Transformers)
 - [[Transfer Learning]]
 - [[Data Augmentation for Images]]
 - [[Confusion Matrix and Evaluation Metrics]]
