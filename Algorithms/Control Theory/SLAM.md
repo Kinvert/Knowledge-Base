@@ -10,7 +10,7 @@ aliases: [Simultaneous Localization and Mapping, SLAM Algorithm, SLAM Mapping]
 
 **SLAM (Simultaneous Localization and Mapping)** is a computational problem and set of algorithms that enable a robot or autonomous system to build a map of an unknown environment while simultaneously determining its own position within that map. SLAM is foundational in robotics, autonomous vehicles, drones, and AR/VR, where GPS is unavailable or unreliable.
 
-SLAM fuses data from various sensors (e.g., LiDAR, cameras, IMUs, wheel encoders) to estimate both the map and the robot’s pose in real time.
+SLAM estimates pose and map together. It can use a single sensor, such as a monocular camera, or fuse LiDAR, cameras, IMUs, and wheel encoders. A map can consist of sparse landmarks useful for tracking; it need not be a dense model suitable for measurement.
 
 ---
 
@@ -21,6 +21,16 @@ SLAM fuses data from various sensors (e.g., LiDAR, cameras, IMUs, wheel encoders
 - **Sensor Fusion**: Integrates data from multiple sensors for robustness.
 - **Loop Closure**: Detects when the robot revisits a location to correct accumulated errors.
 - **Adaptable**: Works with 2D or 3D environments and various sensor types.
+
+---
+
+## Follow a loop around a room
+
+A camera leaves a doorway, passes a shelf, and returns to the door. The **front end** associates observations across frames: a shelf corner that remains visible constrains relative motion. The **back end** adjusts poses and landmarks so those observations project consistently. In a camera system, [[Bundle Adjustment]] uses image residuals; a [[Pose Graph Optimization]] instead works with constraints between poses. They optimize different variables.
+
+On the way back, a familiar door proposes a **loop closure**. Verify the geometry: two identical doors can look alike while occupying different places. An accepted loop constrains the earlier and later poses and lets error be distributed along the path. **Relocalization** solves a different problem: after tracking is lost, estimate the current pose in an existing map. It does not by itself correct accumulated map drift.
+
+Choose the companion note by desired output: [[Visual Odometry]] for incremental motion, [[Monocular SLAM]] for maintaining a map without a fixed baseline, [[Binocular SLAM]] for a calibrated stereo rig, and [[Photogrammetry]] for reconstructing and validating a measurable object from a photo collection.
 
 ---
 
@@ -46,7 +56,7 @@ SLAM fuses data from various sensors (e.g., LiDAR, cameras, IMUs, wheel encoders
 
 | Algorithm         | Mapping | Localization | Sensor Fusion | Loop Closure | Typical Sensors      |
 |-------------------|---------|--------------|---------------|--------------|---------------------|
-| **SLAM**          | ✅ Yes  | ✅ Yes       | ✅ Yes        | ✅ Yes       | LiDAR, Camera, IMU  |
+| **SLAM**          | Yes | Yes | Optional | Common drift correction | LiDAR, camera, optionally IMU |
 | **Odometry**      | ❌ No   | ✅ Yes       | ✅ Yes        | ❌ No        | Encoders, IMU       |
 | **Mapping Only**  | ✅ Yes  | ❌ No        | ✅ Yes        | ❌ No        | LiDAR, Camera       |
 | **Localization Only** | ❌ No | ✅ Yes      | ✅ Yes        | ❌ No        | GPS, IMU            |

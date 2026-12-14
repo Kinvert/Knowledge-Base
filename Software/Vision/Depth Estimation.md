@@ -6,7 +6,7 @@
 
 ## 🧰 What Is Depth Estimation?
 
-Depth estimation refers to calculating a per-pixel depth map — an image where each pixel value corresponds to the distance between the camera and the object in the scene. This can be achieved via various techniques ranging from stereo vision to deep learning.
+A depth estimate assigns geometry to an image observation. A **sparse** result gives depths only at tracked features; a **dense** result estimates depth across much of the image. Check what the values represent before using them: optical-axis depth $Z$, distance along the viewing ray, disparity in pixels, and relative inverse depth are not interchangeable.
 
 ---
 
@@ -28,9 +28,9 @@ Depth estimation refers to calculating a per-pixel depth map — an image where 
 
 | Method                 | Description |
 |------------------------|-------------|
-| **Monocular**          | Estimates depth from a single image using learned priors or geometry |
-| **Stereo Vision**      | Uses two or more cameras to triangulate distance by disparity |
-| **Structure from Motion (SfM)** | Uses multiple images from different viewpoints to recover 3D structure |
+| **Single-image prediction** | Uses learned or imposed scene priors. Some models predict metric depth for a particular domain; a relative-depth map alone is not a tape measure. |
+| **Stereo vision** | Uses corresponding pixels and a calibrated baseline to triangulate metric depth where matches are reliable. |
+| **Depth from motion** | One moving camera sees a static scene from different centers. With known poses, triangulate; when both structure and poses are unknown, estimate them together with [[SfM]]. |
 | **Depth from Defocus** | Infers depth based on image blur across focus changes |
 
 ### 🔹 Active Methods
@@ -43,7 +43,7 @@ Depth estimation refers to calculating a per-pixel depth map — an image where 
 
 ---
 
-## 🔬 Monocular vs Binocular Depth Estimation
+## 🔬 Single-image prediction vs a stereo pair
 
 | Feature                   | Monocular                         | Binocular                          |
 |---------------------------|-----------------------------------|------------------------------------|
@@ -52,7 +52,19 @@ Depth estimation refers to calculating a per-pixel depth map — an image where 
 | Complexity                | Lower hardware, higher computation| Additional camera calibration       |
 | Suitable For              | Mobile AR, image processing       | Robotics, driver assistance        |
 
-See also: [[Monocular SLAM]], [[Binocular SLAM]]
+“Monocular” means **one camera**, not necessarily one frame. [[Monocular SLAM]] and monocular video reconstruction exploit observations over time; a single-frame depth network cannot measure motion parallax from that frame.
+
+---
+
+## From pixels to a 3D point
+
+Suppose a calibrated camera translates sideways without rotating. The two images have parallel optical axes, equal focal length $f_x$ in pixels, and equal principal points. A static feature shifts horizontally by disparity $d=u_1-u_2$. If the camera moved a **known** distance $B$, its optical-axis depth is $Z=f_x B/d$. In arbitrary camera motion, undistort the observations and use the full camera poses for [[Triangulation]] rather than substituting raw pixel motion for $d$.
+
+For $f_x=800$ px and $B=0.10$ m, a 40 px disparity means 2 m. An 8 px disparity means 10 m. With 0.5 px disparity uncertainty alone, first-order depth uncertainty grows from about **0.025 m** to **0.625 m**: $\sigma_Z \approx f_x B\,\sigma_d/d^2$. Reporting both depths to the nearest centimeter would hide that difference.
+
+- **Unknown camera travel:** doubling both camera translation and scene depths leaves the projected positions unchanged. Intrinsics convert pixels to rays, not meters. A measured baseline or independent known scene length fixes scale.
+- **Pan in place:** pixels may sweep across the frame while the camera center never translates. The rays have no triangulation baseline; accurate feature matching cannot fix this.
+- **From points to surfaces:** [[Multi-View Stereo]] uses posed neighboring images to estimate depth over textured regions. Check consistency and occlusions before fusing; a missing depth is not a surface at zero distance.
 
 ---
 
@@ -83,7 +95,7 @@ See also: [[Monocular SLAM]], [[Binocular SLAM]]
 
 ## 🔄 Output Format
 
-- **Depth Map**: 2D grayscale image with distance values
+- **Depth map**: numeric array with a defined unit, coordinate convention, and invalid-value mask. A grayscale or color rendering may be normalized for display and cannot necessarily be converted back to depth.
 - **Point Cloud**: Set of 3D coordinates derived from depth
 - **Mesh**: 3D triangulated surface generated from depth data
 

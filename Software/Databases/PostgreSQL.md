@@ -17,6 +17,8 @@ tags:
 
 It is often the backbone for metadata-heavy robotics platforms, experiment tracking, annotation storage, and fleet telemetry pipelines.
 
+For a worked plan and two concurrent sessions, see [[From SQL Query to Durable Commit]].
+
 ---
 
 ## Core strengths

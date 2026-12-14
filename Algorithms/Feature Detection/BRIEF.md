@@ -8,7 +8,7 @@
 
 - Introduced in 2010 by Calonder et al.
 - Converts a local image patch into a binary string by comparing intensities of pairs of pixels.
-- Often paired with detectors like [[FAST]] or [[ORB]].
+- Often paired with the [[Feature Detection#FAST corner detector|FAST corner detector]]; [[ORB]] uses an oriented BRIEF variant.
 
 ---
 
@@ -59,7 +59,7 @@
 
 ## 🔗 Related Notes
 
-- [[FAST]]
+- [[Feature Detection#FAST corner detector|FAST corner detector]]
 - [[ORB]]
 - [[Feature Detection]]
 - [[SIFT]]

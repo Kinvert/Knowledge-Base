@@ -6,13 +6,23 @@
 
 ## 📚 Overview
 
-SfM works by identifying feature correspondences across multiple images and using geometric constraints to infer the 3D structure of the scene and the trajectory of the camera. It's foundational in offline visual SLAM systems and serves as a precursor to more real-time capable algorithms.
+SfM estimates scene structure and camera motion together. Unlike online [[Monocular SLAM]], an offline photogrammetry pipeline can reorder images, revisit pair selection, and rerun a global optimization before producing a model.
 
 SfM typically includes:
 1. **Feature Detection & Matching** ([[SIFT]], [[ORB]], etc.)
 2. **Camera Pose Estimation** ([[Pose Estimation]])
 3. **Triangulation** of matched points into 3D
 4. **Bundle Adjustment** for global optimization
+
+---
+
+## Incremental reconstruction: where each new camera comes from
+
+Start with verified feature matches and a pair with useful baseline. Recover relative pose from calibrated bearings, retain the pose with points in front of both cameras, and triangulate initial tracks. A pair of nearly identical frames may have the most matches but the least useful depth.
+
+For a third image, use **2D-to-3D** correspondences: enough of its keypoints must match landmarks already in the model to register it via PnP and robust estimation. Then triangulate new landmarks seen by registered cameras. Local and periodic global [[Bundle Adjustment]] refine poses and points jointly. If one image will not register, inspect its links to *registered landmarks* rather than just counting its detected keypoints.
+
+This produces a **sparse reconstruction up to similarity** for calibrated photos without metric references. A scale bar or known baseline can fix scale. [[Multi-View Stereo]] consumes the registered views to estimate dense surfaces; [[Photogrammetry]] shows how to check dimensions independently. High image registration rate is not proof that a particular surface is measured accurately.
 
 ---
 
@@ -38,7 +48,7 @@ SfM typically includes:
 
 ## ✅ Pros
 
-- Provides dense or sparse 3D reconstructions from 2D images  
+- Produces camera poses and sparse landmarks; these can initialize dense reconstruction with multi-view stereo.
 - Accurate camera motion and 3D structure estimation  
 - Works with unordered image sets  
 - Can operate without GPS or IMU  
@@ -62,7 +72,7 @@ SfM typically includes:
 | Visual SLAM          | Images (live)    | Yes       | Pose + Map (sparse)     | Real-time robotics        |
 | Stereo Vision        | Calibrated pair  | Yes       | Dense 3D               | Depth estimation          |
 | LiDAR Mapping        | 3D scans         | Yes       | Dense 3D Map           | Autonomous vehicles       |
-| Photogrammetry       | Images           | No        | Dense 3D + Textures    | Surveying, modeling       |
+| Photogrammetry | Overlapping photographs, optional control measurements | Usually offline | Measurements, scaled points, orthophotos, or textured surfaces | Surveying and modeling; often uses SfM and MVS |
 
 ---
 
@@ -73,7 +83,7 @@ SfM typically includes:
 | UAV Reconnaissance        | Creates maps from aerial images               |
 | Autonomous Ground Robots  | Used in map initialization                    |
 | Visual Localization       | Builds reference maps from past journeys      |
-| 3D Scene Reconstruction   | Provides ground truth models                  |
+| 3D Scene Reconstruction   | Builds reference geometry; validate against independent measurements before treating it as ground truth |
 | Research & Simulation     | Useful for generating synthetic environments  |
 
 ---

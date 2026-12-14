@@ -90,7 +90,7 @@ Unlike an **oscilloscope**, which visualizes analog waveforms, a logic analyzer 
 
 ## 🔗 Related Notes
 
-- [[Oscilloscope]]
+- [[Oscilloscope Basics]] — capture the analog rail or edge behind a digital symptom.
 - [[UART]]
 - [[I2C]]
 - [[SPI]]

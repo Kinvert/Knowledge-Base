@@ -100,7 +100,7 @@ Feature detection is the first stage in many vision pipelines and directly affec
 
 - [[Feature Descriptors]] (used to describe detected features)  
 - [[Keypoint Matching]] (relies on feature detection as a precursor)  
-- [[ORB]], [[SIFT]], [[SURF]], [[FAST]] (specific detectors)  
+- [[ORB]], [[SIFT]], [[SURF]], [[Feature Detection#FAST corner detector|FAST]] (specific detectors)
 - [[Visual Odometry]] (built on top of tracking detected features)  
 - [[SfM]] (Structure from Motion) (initial step involves feature detection)  
 

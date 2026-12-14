@@ -198,6 +198,7 @@ Storage protocols are optimized for specific use cases, such as high-speed data 
 ## 🔗 Related Topics
 
 - [[Protocols]]
+- [[How Snapshots and Backups Preserve Data]] — distinguish point-in-time views from independent, restorable copies.
 - [[Networking Basics]]
 - [[Cloud and Web Protocols]]
 - [[Distributed Systems]]

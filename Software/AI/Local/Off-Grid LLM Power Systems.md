@@ -453,7 +453,7 @@ Only hardware that runs each model **well**. No PCIe-split garbage. Each table s
 
 **VRAM needed:** ~330 GB (Q4), ~670 GB (Q8), ~1.3 TB (FP16)
 
-No single GPU fits this. Must use multi-GPU with NVLink.
+The discrete GPUs compared below require model sharding. NVLink can accelerate communication but is not required for a supported layer split over PCIe.
 
 | Hardware | VRAM | NVLink | Quant | Speed | System Power | Hardware Cost |
 |----------|------|--------|-------|-------|--------------|---------------|
@@ -477,14 +477,14 @@ No single GPU fits this. Must use multi-GPU with NVLink.
 
 **VRAM needed:** ~200 GB (Q4), ~400 GB (Q8), ~810 GB (FP16)
 
-No single GPU fits. Need NVLink multi-GPU.
+The required capacity depends on quantization. These multi-GPU builds must shard the model; the available fabric affects performance, not the number of bytes in the weights.
 
 | Hardware | VRAM | NVLink | Quant | Speed | System Power | Hardware Cost |
 |----------|------|--------|-------|-------|--------------|---------------|
 | 4x A100 80GB | 320 GB | 600 GB/s | Q4 | 15-22 t/s | **2 kW** | ~$60K used |
-| tinybox green v2 (4x PRO 6000) | 384 GB | Yes | Q8 | 25-35 t/s | 3.25 kW | $50K |
+| tinybox green v2 (4x PRO 6000) | 384 GB | PCIe only | Q4; check actual file size | Not established here | 3.25 kW | $50K |
 | 4x H100 SXM | 320 GB | 900 GB/s | Q4 | 30-40 t/s | 4.5 kW | ~$140K |
-| 8x H100 SXM | 640 GB | 900 GB/s | FP16 | 45-60 t/s | 9 kW | ~$250K |
+| 8x H100 SXM | 640 GB | 900 GB/s | Q8; FP16 weights alone exceed capacity | Not established here | 9 kW | ~$250K |
 
 🔋 **Lowest power:** 4x A100 80GB at 2 kW system power
 
@@ -506,11 +506,11 @@ No single GPU fits. Need NVLink multi-GPU.
 | Hardware | VRAM | Single GPU? | Quant | Speed | System Power | Hardware Cost |
 |----------|------|-------------|-------|-------|--------------|---------------|
 | **A100 80GB** | 80 GB | ✅ Yes | Q8 | 30-38 t/s | **400W** | ~$15K used |
-| H100 80GB | 80 GB | ✅ Yes | FP16 | 50-60 t/s | 800W | ~$30K |
+| H100 80GB | 80 GB | ✅ Yes | Q8 if runtime headroom permits; not FP16 | Depends on quantization | 800W | ~$30K |
 | MI300X | 192 GB | ✅ Yes | FP16 | 45-55 t/s | 850W | ~$15K |
 | H200 | 141 GB | ✅ Yes | FP16 | 50-60 t/s | 800W | ~$35K |
-| 2x RTX 4090 + NVLink | 48 GB | No (2-way) | Q4 | 35-40 t/s | 1.3 kW | ~$4K |
-| 2x RTX 5090 | 64 GB | No (PCIe) | Q8 | 40-50 t/s | 1.65 kW | ~$5K |
+| 2x RTX 4090 | 48 GB | No (PCIe) | Q4 | Backend-dependent | 1.3 kW | ~$4K |
+| 2x RTX 5090 | 64 GB | No (PCIe) | Q4; 70B Q8 exceeds capacity | Backend-dependent | 1.65 kW | ~$5K |
 
 🔋 **Lowest power:** Single A100 80GB at 400W system power
 

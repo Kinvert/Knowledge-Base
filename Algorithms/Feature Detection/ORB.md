@@ -14,10 +14,10 @@
 
 ## ⚙️ Key Components
 
-- **[[FAST]] (Features from Accelerated Segment Test)**: Detects keypoints quickly.
-- **Orientation assignment**: Adds rotation invariance by computing the intensity centroid of the patch.
-- **[[BRIEF]] (Binary Robust Independent Elementary Features)**: Describes the keypoint using binary strings.
-- **Rotation & scale invariance**: ORB modifies BRIEF to be rotation-invariant and robust against scale changes.
+- **[[Feature Detection#FAST corner detector|FAST corners]]**: detect at multiple resolutions in an image pyramid. In the default OpenCV configuration a Harris score ranks candidates; the pyramid provides limited scale robustness.
+- **Orientation**: the vector from the patch center to its intensity centroid estimates a dominant angle. A nearly symmetric patch can give an unstable direction.
+- **Rotated [[BRIEF]]**: steer the learned intensity-pair sampling pattern by that angle and encode comparison results. Rotation steering does not itself handle scale.
+- **Matching**: use Hamming distance for default OpenCV ORB (`WTA_K=2`); use `NORM_HAMMING2` for `WTA_K=3` or `4`. Filter ambiguous pairs and verify geometry before triangulation; see the controlled experiment in [[Keypoint Matching]].
 
 ---
 
@@ -46,7 +46,7 @@
 | Scale invariant            | ⚠️ Limited        | ✅ Yes             | ✅ Yes             | ✅ Yes              |
 | Rotation invariant         | ✅ Yes             | ✅ Yes             | ✅ Yes             | ✅ Yes              |
 | Speed                      | 🚀 Very fast       | 🐢 Slow            | 🐢 Slow            | ⚡ Fast              |
-| Patent restrictions        | ✅ None            | ❌ Patent-encumbered | ❌ Patent-encumbered | ✅ None             |
+| OpenCV 4 availability | Main features module | Main module (`SIFT_create`) | Contrib + nonfree-enabled build | Main module |
 
 ---
 
@@ -72,7 +72,7 @@
 - [[Feature Detection]]
 - [[ORB-SLAM]]
 - [[AKAZE]]
-- [[FAST]]
+- [[Feature Detection#FAST corner detector|FAST corner detector]]
 - [[BRIEF]]
 
 ---

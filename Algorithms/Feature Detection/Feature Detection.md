@@ -30,8 +30,8 @@ A **feature** is a point or region in an image that can be reliably located and 
 |---------------------|------------------|------------------|----------------|--------------|------------------------------------|
 | [[ORB]]             | Corner / Keypoint | Rotation, limited scale | Binary         | 🚀 Very fast | Patent-free SIFT/SURF alternative |
 | [[SIFT]]            | Blob / Keypoint   | Scale, rotation   | Float           | 🐢 Slow       | Highly robust, patented (originally) |
-| [[SURF]]            | Blob / Keypoint   | Scale, rotation   | Float           | 🐢 Slow       | Faster than SIFT, patented        |
-| [[FAST]]            | Corner            | None (can add orientation) | None           | ⚡ Fast       | Lightweight, used in ORB         |
+| [[SURF]]            | Blob / Keypoint   | Scale, rotation   | Float           | Implementation-dependent | Box-filter Hessian approximation |
+| FAST corner detector | Corner           | No intrinsic scale selection | None       | Fast         | Detection stage in ORB; not a descriptor |
 | [[BRIEF]]           | Descriptor        | None (ORB adds rotation) | Binary         | 🚀 Very fast | Paired with FAST / ORB           |
 | [[AKAZE]]           | Keypoint / Descriptor | Scale, rotation   | Binary         | ⚡ Fast       | Non-linear scale space           |
 | [[Harris Corner]]    | Corner            | None              | N/A             | ⚡ Fast       | Early corner detector             |
@@ -39,11 +39,19 @@ A **feature** is a point or region in an image that can be reliably located and 
 
 ---
 
+## FAST corner detector
+
+FAST (Features from Accelerated Segment Test) asks whether a contiguous arc of pixels on a circle around a candidate is substantially brighter or darker than its center. In the FAST-9 variant, nine contiguous pixels on the 16-pixel ring must pass the same threshold test. Nonmaximum suppression prevents a cluster of adjacent detections from masquerading as many distinct corners.
+
+A FAST result is a **location**, not an identity. Two cameras can both detect the same printed corner without knowing that their detections correspond. [[ORB]] detects at multiple pyramid levels, assigns orientation, and describes a patch; [[Keypoint Matching]] proposes pairs; [[Epipolar Geometry]] can reject pairs inconsistent with the camera motion. Repeated checkerboard corners illustrate the distinction: easy to detect, ambiguous to identify without the board layout.
+
+---
+
 ## 🚀 Applications
 
 - [[SLAM]] systems (e.g., [[ORB-SLAM]])
 - [[Visual Odometry]]
-- Structure-from-motion
+- [[SfM]] (Structure from Motion) and [[Photogrammetry]]
 - Object detection and tracking
 - Image stitching / panorama creation
 - 3D reconstruction
@@ -69,7 +77,6 @@ A **feature** is a point or region in an image that can be reliably located and 
 ## 🔗 Related Notes
 
 - [[ORB]]
-- [[FAST]]
 - [[BRIEF]]
 - [[SIFT]]
 - [[SURF]]

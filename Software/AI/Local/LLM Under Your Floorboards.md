@@ -8,6 +8,8 @@ For detailed hardware benchmarks with tokens/second performance data across all 
 
 For AMD's high-memory option, see [[MI300X]], including the **$60,000 tinybox red with four refurbished GPUs and 768GB HBM**. As checked November 5, 2026, this is a **Q1 2027 preorder target**, not a delivered/benchmarked system; its GPUs communicate over PCIe without XGMI.
 
+For a desktop rather than an accelerator server, start with [[#Radeon AI PRO R9700 builds]]. One 32 GB card is a quantized coding-model workstation; two cards open up a useful 70B tier without requiring a datacenter interconnect.
+
 ---
 
 ## 🆕 September 2026 Model Update
@@ -148,6 +150,21 @@ The **[[RTX 3090]]** is the budget option—same 24GB VRAM as the 4090 at half t
 
 The **[[RTX A6000]]** at 48GB lets you run 70B models quantized without splitting across cards.
 
+### Alternatives to buying a second GPU
+
+For a model that exceeds one 32 GB card, compare **one larger device**, **two sharded devices**, and **shared system memory**. They solve different problems even when the advertised capacities look similar.
+
+| Hardware | Memory available on the platform | When it belongs on the shortlist |
+|---|---|---|
+| [Radeon AI PRO R9700](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html) | 32 GB dedicated per card | ROCm desktop with a path to two or four cards. Unlike the 16 GB RX 9070 XT, a single card can hold the guide's 27B Q4 example. |
+| [Intel Arc Pro B70](https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html) | 32 GB dedicated | Direct capacity comparison to one R9700. Check the model and quantization on the Intel backend; CUDA or ROCm results do not transfer. |
+| [Radeon PRO W7900](https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7900.html) | 48 GB dedicated | A 42.52 GB 70B GGUF can fit its weights on one card. Compare against two R9700s: no inter-card transfers, but less room for context and batching. |
+| [[Ryzen AI Max Plus 395]] (Radeon 8060S) | Up to 128 GB shared | Compact x86 alternative. Check installed RAM, firmware graphics allocation, and how much remains for the OS. |
+| [[DGX Spark]] (GB10) | 128 GB shared | Compact Arm/Linux system when the workload needs CUDA. Check that dependencies ship for Arm64, not just x86-64. |
+| [Mac Studio with M3 Ultra](https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/) | Announced with 96–512 GB shared | Compare a large MLX/Metal deployment on one machine against sharding a model across cards. Leave memory for macOS; check the configuration actually offered. |
+
+Shared memory is not extra VRAM on top of system RAM. Compare fit using the exact checkpoint, then compare **time to first token** at the intended prompt length and **generation speed** at the intended concurrency. Neither total memory nor advertised TOPS answers both questions.
+
 ### Datacenter GPUs
 
 | GPU | VRAM | FP16 TFLOPS | FP8 TFLOPS | Power | Price (used/new) | Notes |
@@ -172,15 +189,15 @@ Running models larger than your single-GPU VRAM requires splitting across multip
 
 | Connection | Bandwidth | Latency | Notes |
 |------------|-----------|---------|-------|
-| PCIe 4.0 x16 | 32 GB/s | Higher | Works but slow for large models |
-| PCIe 5.0 x16 | 64 GB/s | Higher | Better but still limited |
-| **NVLink 3.0** | 600 GB/s | Low | A100-era, 12 links |
-| **NVLink 4.0** | 900 GB/s | Low | H100-era, 18 links |
-| NVLink Bridge (Consumer) | 112 GB/s | Medium | RTX 3090/4090, 2 GPUs only |
+| PCIe 4.0 x16 | ~32 GB/s per direction | Higher | Theoretical host link; peer path depends on topology |
+| PCIe 5.0 x16 | ~64 GB/s per direction | Higher | At x8 the ceiling is roughly half; check electrical lanes |
+| **NVLink 3.0** | 600 GB/s bidirectional aggregate | Low | A100 SXM, 12 links |
+| **NVLink 4.0** | 900 GB/s bidirectional aggregate | Low | H100 SXM, 18 links |
+| RTX 3090 NVLink bridge | ~112 GB/s bidirectional aggregate | Medium | Two compatible cards; not available on RTX 4090 or 5090 |
 
-**For serious multi-GPU inference, NVLink is essential.** PCIe-based multi-GPU setups work but with significant performance penalties, especially for tensor parallelism.
+**NVLink is not required to split a model.** Layer splitting can make a model fit over PCIe; tensor parallelism exchanges intermediate results repeatedly and is more sensitive to peer bandwidth and latency. Two independent replicas avoid those transfers but each must fit on one GPU.
 
-Consumer NVLink bridges (RTX 3090, 4090) only support 2 GPUs and have limited bandwidth compared to datacenter NVLink.
+The [RTX 4090](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/) and [RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/) have no NVLink connector. Check the PCIe lane map and backend rather than budgeting for a bridge.
 
 ---
 
@@ -208,15 +225,33 @@ Consumer NVLink bridges (RTX 3090, 4090) only support 2 GPUs and have limited ba
 
 | Component | Recommendation | Price |
 |-----------|----------------|-------|
-| GPUs | 2x [[RTX 4090]] 24GB + [[NVLink]] Bridge | $3,400 |
+| GPUs | 2× [[RTX 4090]] 24GB, PCIe only | $3,400 |
 | CPU | [[AMD]] [[Threadripper]] or [[Intel]] i9 | $600 |
 | RAM | 128GB [[DDR5]] | $400 |
-| Motherboard | TRX50 or X670E with 2x x16 slots | $400 |
+| Motherboard | Match the CPU socket; check electrical lane widths with both GPUs and NVMe installed, plus cooler clearance | $400 |
 | Storage | 4TB [[NVMe]] | $300 |
 | PSU | 1600W 80+ Platinum | $350 |
 | Case | Full tower with excellent airflow | $300 |
 
 **Power draw:** ~1200-1400W peak. **Requires 20A circuit or 240V.**
+
+### Radeon AI PRO R9700 builds
+
+The **Radeon AI PRO R9700** is an RDNA 4 (`gfx1201`) workstation GPU, not an Instinct module. [AMD specifies](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html) 32 GB GDDR6, 640 GB/s local memory bandwidth, PCIe 5.0 x16, a 300 W board rating, two slots, and a 12V-2x6 connector. The 640 GB/s figure is **not** the speed between cards.
+
+| Build | Host and physical layout | Model target and limit |
+|---|---|---|
+| **1×: 32 GB, 300 W GPU** | Start with a desktop CPU, 64 GB host RAM and NVMe. AMD recommends at least a 750 W PSU for a single-card system; check the exact board and CPU. | [Qwen3.8-27B Q4_K_M](https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF/tree/main) is a **19.40 GB file**. Try one card first; a second is not necessary merely to load these weights. |
+| **2×: 64 GB aggregate, 600 W GPUs** | A CPU-connected x8/x8 board can work; many full-length second slots are only chipset x4. Allow four slot positions, independent power feeds per the PSU/card manuals, and intake clearance. 128 GB host RAM is a useful starting point for staging larger models. | [Llama 3.1 70B Instruct Q4_K_M](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF) is **42.52 GB**: too large for one R9700, a candidate for a two-card GGUF layer split. Alternatively run two independent 27B Q4 workers. |
+| **4×: 128 GB aggregate, 1,200 W GPUs** | Use a workstation platform with four suitably spaced, electrically connected slots and a chassis designed for eight slot positions. [ASRock's two-slot blower](https://www.asrock.com/Blog/blog-details.asp?id=6) exhausts out of the chassis. Size PSU, connectors, circuit and ventilation for the full host under sustained load. | Four replicas or a larger sharded model. Compare against one 96 GB workstation GPU or a high-memory unified system before paying for the platform. No four-card throughput result is assumed. |
+
+These are **board power budgets**, not wall measurements or PSU sizes. Each card must fit its own weights, KV cache and workspace; 64 GB across two cards is not one 64 GB allocation. At 70B even ideal 8-bit weights are ~70 GB before overhead, so the two-card example is specifically a **4-bit** build.
+
+**Evidence for a mainstream dual-card host:** [ASRock's gpt-oss-20b test](https://www.asrock.com/Blog/blog-details.asp?id=6) used an X870E Taichi OCF, Ryzen 5 7400, 64 GB RAM and Ubuntu 24.04.4. With vLLM 0.14.0 / ROCm 7.2.0, one card at x16 produced ~60 output tok/s and two at x8/x8 produced ~117 for one user (1,024 input / 128 output tokens). This demonstrates that particular board and model, not universal doubling or a 70B benchmark.
+
+**Price reference:** [Puget Systems](https://www.pugetsystems.com/labs/articles/amd-radeon-ai-pro-r9700-dual-gpu-ai-inference-performance/) reported $1,299 MSRP and ~$1,880 per card from its own price list in July 2026. Neither is a current quote or a complete build price. For its bare-metal Qwen results and which backend it used, see [[LLM Inference Hardware#R9700 inference on Linux]].
+
+**Before adding a card:** match the OS, GPU and ROCm release to [AMD's support matrix](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/reference/system-requirements.html). Confirm the runtime sees each GPU, the negotiated link widths and peer access; then load the exact quant with the intended context. Record per-card memory, CPU offload, first-token latency, decode tok/s and wall power. A successful load is not a long-context or multi-user test.
 
 ### Tier 3: Four-MI300X tinybox (~$60,000)
 
@@ -312,7 +347,7 @@ If running models across multiple machines:
 - **Recommended:** 25GbE or 100GbE
 - **Optimal:** InfiniBand (200-400 Gb/s)
 
-For single-machine multi-GPU, networking doesn't matter—NVLink handles inter-GPU communication.
+Within one machine, GPU traffic uses the available local fabric (PCIe, NVLink or XGMI, depending on the system), not the external network.
 
 ---
 
@@ -487,7 +522,7 @@ If you're serious about "under your floorboards":
 |--------|----------------|---------|
 | $800-1,000 | Used [[RTX 3090]] 24GB | 30-34B quantized, 70B at Q2-Q3 |
 | $2,000-2,500 | [[RTX 4090]] 24GB | 30-34B well, 70B quantized |
-| $5,000-6,000 | 2x [[RTX 4090]] + NVLink | 70B at good quality |
+| $5,000-6,000 | 2× [[RTX 4090]], PCIe only | 70B Q4 with a supported split and sufficient runtime headroom |
 | $15,000 | Used [[A100]] 80GB system | 70B at full quality |
 | $25,000 | [[tinybox]] v2 pro or similar | 70B excellent, 405B possible |
 | $50,000+ | Multi-[[H100]] system | Anything |

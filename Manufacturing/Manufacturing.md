@@ -1,1 +1,2 @@
 - [[CNC]]
+- [[From CAD Dimension to Inspected Part]] — trace a bracket drawing through setup, hole measurement, and acceptance.

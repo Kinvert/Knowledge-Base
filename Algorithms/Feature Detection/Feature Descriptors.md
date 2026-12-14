@@ -39,8 +39,8 @@ A descriptor takes a detected feature point and computes a vector (binary or flo
 ## ❌ Weaknesses
 
 - Sensitive to lighting or occlusion (depending on descriptor)
-- Binary descriptors are faster but less accurate
-- Some are patented (e.g., SIFT/SURF), which restricts usage in commercial systems
+- Binary descriptors are compact and cheap to compare; match quality depends on scene, viewpoint, and the downstream geometric test.
+- Implementation availability differs: modern OpenCV includes [[SIFT]] in the main module; [[SURF]] requires the appropriate contrib build.
 
 ---
 
@@ -48,9 +48,9 @@ A descriptor takes a detected feature point and computes a vector (binary or flo
 
 | Descriptor | Type     | Rotation Invariant | Scale Invariant | Speed     | Accuracy  | Notes |
 |------------|----------|--------------------|------------------|-----------|-----------|-------|
-| **SIFT**   | Float    | ✅ Yes             | ✅ Yes           | ❌ Slow   | ✅ High   | Patented, now open-source |
-| **SURF**   | Float    | ✅ Yes             | ✅ Yes           | ⚠️ Medium | ✅ High   | Faster than SIFT |
-| **ORB**    | Binary   | ✅ Yes             | ❌ No            | ✅ Fast   | ⚠️ Medium | Open-source alternative to SIFT |
+| **SIFT**   | Float    | Yes | Scale-space selection | Implementation-dependent | Scene-dependent | Gradient histograms; L2 distance |
+| **SURF**   | Float    | Unless upright | Scale-space selection | Implementation-dependent | Scene-dependent | Haar response sums; L2 distance |
+| **ORB**    | Binary   | Orientation-steered | Limited, via pyramid | Typically fast | Scene-dependent | Hamming for default configuration |
 | **BRIEF**  | Binary   | ❌ No              | ❌ No            | ✅ Very Fast | ❌ Low  | Very compact |
 | **AKAZE**  | Binary   | ✅ Yes             | ✅ Yes           | ✅ Fast   | ✅ Good   | Nonlinear scale space |
 | **FREAK**  | Binary   | ✅ Yes             | ❌ No            | ✅ Fast   | ⚠️ Medium | Inspired by human retina |

@@ -9,10 +9,23 @@
 Keypoint matching involves detecting distinctive points in images or point clouds and matching them based on similarity in their descriptors. By establishing correspondences between views, systems can compute geometric transformations, estimate camera motion, or reconstruct scenes.
 
 The process typically includes:
-1. **Keypoint Detection** (e.g., [[ORB]], [[SIFT]], [[FAST]])
+1. **Keypoint Detection** (e.g., [[ORB]], [[SIFT]], [[Feature Detection#FAST corner detector|FAST]])
 2. **Descriptor Computation** (e.g., [[BRIEF]], [[FREAK]], [[SURF]])
 3. **Descriptor Matching** (e.g., [[FLANN]], brute-force)
 4. **Geometric Verification** (e.g., [[RANSAC]])
+
+### What counts as a correct match?
+
+A ratio test rejects a descriptor if its nearest neighbor is not sufficiently closer than its second-nearest neighbor. That tests **ambiguity**, not geometry: two similar bolts can still match confidently. A robust geometric fit asks whether the surviving pairs support the same transformation. If a known transform is available, score against it too: a RANSAC inlier is a point accepted by a *fitted model*, not ground truth.
+
+**Controlled example, measured with OpenCV 4.11.0:** 400 seeded, filled grayscale circles on a 640×480 image; the second image is a 17° rotation and 0.83× scaling about the image center. Both detectors requested 700 features; matching used two nearest neighbors and a 0.75 ratio threshold, then `findHomography` with a 3 px RANSAC threshold. The known image warp provides an independent 3 px correctness test.
+
+| Descriptor / distance | After ratio test | Within 3 px of known warp | Inliers reported by fitted homography |
+|---|---:|---:|---:|
+| ORB / Hamming | 244 | 218 | 190 |
+| SIFT / L2 | 260 | 226 | 226 |
+
+This compares two configurations on **one synthetic planar warp**, not speed, general detector quality, or SLAM accuracy. No scene depth was observed. For a translating camera in a 3D scene, verify an epipolar model, inspect where inliers fall in the image, and check triangulation angles; do not discard off-plane features just because a homography fitted the wall.
 
 ---
 

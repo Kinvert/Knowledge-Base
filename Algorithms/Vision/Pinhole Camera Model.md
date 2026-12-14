@@ -106,7 +106,7 @@ Where:
 
 - [[Pose Estimation]] (Projects known 3D points to 2D image points)  
 - [[Camera Calibration]] (Estimates parameters of the pinhole model)  
-- [[Structure from Motion]] (Uses projection to infer structure and motion)  
+- [[SfM]] (Structure from Motion) uses projection to infer structure and motion.
 - [[Triangulation]] (Requires 2D points from a known projection)  
 - [[Image Plane]] (2D surface where projections land)  
 

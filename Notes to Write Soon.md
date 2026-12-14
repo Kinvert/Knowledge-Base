@@ -41,7 +41,7 @@ Focus on worked examples, implementation decisions, and failure diagnosis alongs
 ### Next: expand existing notes with worked examples
 
 - Expand [[Inverse Kinematics]] — damped least squares, pose-error conventions, joint limits, null-space motion, convergence, and failure near singularities.
-- Expand [[Camera Calibration]] — replace the link-only stub with intrinsics/distortion, capture procedure, reprojection diagnostics, held-out validation, stereo depth uncertainty, and hand-eye/temporal calibration connections.
+- [[Camera Calibration]] now covers capture, held-out reprojection diagnostics, and stereo scale. Next useful worked case: estimate a camera-to-robot transform from paired poses and distinguish a timestamp offset from an extrinsic error during motion.
 - Expand [[Extended Kalman Filter]] — encoder-plus-IMU state and measurement models, Jacobians, bias/observability, Q/R tuning, innovation gating, consistency checks, and delayed measurements.
 - Expand [[PID Controller]] and [[Trajectory Optimization and MPC]] — discrete PID with anti-windup/filtering; a concrete constrained MPC objective, warm start, deadline miss, and fallback.
 - Expand [[Robot Dynamics and Spatial Algebra]] and [[Operational Space Control]] — manipulator equation, gravity compensation, inverse dynamics, Jacobian-transpose wrench mapping, and impedance versus admittance.
@@ -73,7 +73,7 @@ Planned walkthroughs that follow one concrete operation across the existing topi
 - [[How an LLM Generates One Token]] — trace a prompt through chat formatting, token IDs, embedding lookup, positional information, Q/K/V attention, residuals, normalization, MLPs, vocabulary logits, sampling, and KV-cache updates. Use a small decoder-only model with explicit tensor shapes and a numerical attention example; finish with detokenization and streamed output.
 - [[How an LLM Learns]] — follow one batch through shifted labels, causal and loss masks, forward pass, cross-entropy, backpropagation, gradient accumulation, and an optimizer update. Distinguish parameters, activations, gradients, and optimizer state; connect pretraining, supervised fine-tuning, preference optimization, and held-out evaluation.
 - [[From URL to Pixels]] — follow entering `google.com` through browser input/navigation, caches, DNS, route lookup, ARP or IPv6 neighbor discovery, packet forwarding, TCP/TLS or QUIC, HTTP, server response, HTML/CSS/JavaScript, layout, paint, rasterization, and compositing. Compare cold and warm visits using a browser trace; distinguish opening the homepage from submitting a search and mark Google's private internals as unknown.
-- [[From SQL Query to Durable Commit]] — follow a PostgreSQL request through parsing, planning, index/table access, buffer cache, execution, MVCC snapshots, locks, WAL, commit, and crash recovery. Use `EXPLAIN` and a two-session transaction example to connect query speed, isolation, and durability.
+- [x] [[From SQL Query to Durable Commit]] — written; includes a query plan, two-session isolation comparison, and WAL durability boundaries.
 - [[From Shell Command to Running Process]] — trace shell parsing, quoting, expansion, PATH lookup, redirection/pipes, process creation, `exec`, ELF loading, dynamic linking, runtime initialization, and `main()`. Show builtins versus external programs and inspect a tiny example with process maps and syscall tracing.
 - [[From Memory Access to Physical RAM]] — follow allocation and first access through allocator bookkeeping, virtual mappings, demand paging, page faults, page tables, TLB, cache lines, and RAM. Explain copy-on-write, NUMA, false sharing, and why allocated address space is not the same as resident memory.
 
@@ -182,7 +182,7 @@ Planned walkthroughs that follow one concrete operation across the existing topi
 - [[How NFS and SMB Turn Remote Files into Local Paths]] — trace mount/session setup, pathname lookup, permissions, reads/writes, caching, locking, and reconnects. Compare local filesystem expectations with remote consistency, identity mapping, and outage behavior.
 - [[How FUSE and SSHFS Implement a Filesystem]] — trace a file operation from the kernel VFS to a user-space handler and onward over SSH. Explain caching, permissions, blocking, connection loss, and why a mounted path can hang applications.
 - [[How an NVMe SSD Services a Read and Write]] — trace filesystem/block requests, submission/completion queues, DMA, controller mapping, flash pages, garbage collection, and wear leveling. Explain queue depth, TRIM, sustained versus burst performance, and power-loss assumptions.
-- [[How Snapshots and Backups Preserve Data]] — follow copy-on-write snapshots, incremental change tracking, retention, verification, and restore. Distinguish a snapshot on the same device from an independent backup; include database consistency and a demonstrated restore.
+- [x] [[How Snapshots and Backups Preserve Data]] — written; includes incremental dependencies, database consistency, and a restore-to-empty-directory drill.
 - [[How Compression and Archives Store Files]] — separate archive metadata from compression streams; work through dictionary/entropy coding, checksums, seekability, and streaming. Compare tar plus gzip/zstd with ZIP using concrete files and corruption/recovery behavior.
 
 ### Linux sessions, services, and resource management

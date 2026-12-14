@@ -6,7 +6,7 @@
 
 ## 🧠 Overview
 
-- **Input**: A stream of images from a single RGB camera.
+- **Input**: A timestamped image stream from one camera; grayscale is sufficient for many systems.
 - **Goal**: Estimate both the camera’s motion (localization) and the environment's structure (mapping).
 - **Core Challenge**: Depth information is not directly available from a single frame, requiring triangulation across multiple frames and motion to infer depth.
 - **Main Difference from Binocular SLAM**: Lacks direct depth data—relies heavily on motion parallax.
@@ -22,6 +22,20 @@
 5. **Map Building**: A sparse 3D map is constructed incrementally.
 6. **Loop Closure**: Recognizes previously visited locations to correct drift.
 7. **Optimization**: Bundle adjustment and pose graph optimization refine the trajectory and map.
+
+---
+
+## What the first three keyframes actually establish
+
+**Frames A and B: initialize.** Undistort matched features using [[Camera Calibration]]. Estimate an essential matrix from calibrated correspondences with outlier rejection: $x_B^\top E x_A=0$, where $x$ is a normalized homogeneous image coordinate. Decompose $E$ into candidate rotations and translation directions; triangulate inliers and prefer the solution with points in front of both cameras (the **cheirality** check). This does not give a distance in meters. Choosing a translation of length one sets a convention for the entire initial map.
+
+**Decide whether to wait.** A camera panning from a tripod can generate excellent matches explained by a rotation, but both views have the same camera center. There is no baseline for depth. Even with translation, a far point gives nearly parallel rays and a very uncertain triangulation. Compare a planar homography against the general epipolar model, inspect triangulation angles and spatial spread, and defer initialization if the geometry is ambiguous. Inlier count alone is insufficient.
+
+**Frame C: use the map.** Match features to established 3D landmarks and estimate the camera pose with PnP and outlier rejection. The new pose is in the map's existing units. Insert a keyframe when it supplies useful baseline or new coverage; triangulate additional tracks and run local [[Bundle Adjustment]] on keyframe poses and points. Adding every frame costs time but does not create new viewing geometry when the camera barely moves.
+
+**On returning to A:** place recognition proposes a loop; verify it geometrically before adding a constraint. Monocular systems may align sections with a similarity transform (rotation, translation, **and scale**) to correct scale drift. A verified loop can make the map internally consistent; it cannot tell whether the room was 4 m or 8 m wide. Anchor a known length or add a metric sensor for that. A camera–IMU system can recover metric scale under sufficiently informative motion; a stationary IMU is not a scale ruler for an arbitrary image sequence.
+
+**Diagnosis:** if tracking recovers camera orientation but landmarks scatter far behind the scene, test a lateral move past nearby texture. If a repeat visit produces a jump between identical corridors, inspect the loop's verified landmark matches, not just its image-similarity score. For the numerical relation between parallax and depth error, see [[Depth Estimation]].
 
 ---
 
@@ -45,10 +59,10 @@
 | Algorithm           | Description                                                  | Notes                               |
 |---------------------|--------------------------------------------------------------|--------------------------------------|
 | **Mono ORB-SLAM**   | Feature-based SLAM using ORB features                        | Popular, robust, loop closure        |
-| **LSD-SLAM**        | Direct SLAM using image intensities (not features)           | Good for texture-less environments   |
-| **DSO (Direct Sparse Odometry)** | Direct, sparse pixel-based optimization         | Lightweight, accurate, real-time     |
+| **[[LSD-SLAM]]** | Direct, semi-dense SLAM | Uses intensity gradients; a uniformly blank wall is not good input |
+| **[[DSO]] (Direct Sparse Odometry)** | Direct, sparse photometric optimization | Odometry in the original system, not a full loop-closing SLAM backend |
 | **PTAM (Parallel Tracking and Mapping)** | Early academic SLAM system            | Influential, separate tracking/mapping |
-| **TUM MonoVO**      | Visual Odometry, not full SLAM (no map/loop closure)         | Benchmark dataset and methods        |
+| **TUM MonoVO** | Evaluation dataset, not a SLAM algorithm | Useful for testing direct monocular odometry |
 
 ---
 
@@ -88,7 +102,7 @@
 - [[SLAM]]
 - [[ROS2]]
 - [[OpenCV]]
-- [[ORB-SLAM2]]
+- [[ORB-SLAM]] — version and sensor-mode comparison
 - [[RTAB-Map]]
 
 ---

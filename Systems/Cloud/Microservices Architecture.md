@@ -94,6 +94,7 @@ This style of communication mirrors what happens in real-world microservice ecos
 ## 🔗 Related Concepts
 
 - [[gRPC]] (Protocol used between services)
+- [[Distributed Job Tracing]] — distinguish queue delay, worker time, and committed side effects.
 - [[ROS2 Services]] (Conceptually similar to RPC)
 - [[ROS2 Actions]] (For longer-running RPC-like tasks)
 - [[Docker Compose]] (Defines services and their relationships)

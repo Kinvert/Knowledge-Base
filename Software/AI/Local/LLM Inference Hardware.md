@@ -94,12 +94,10 @@ Two GPUs can handle larger models, but interconnect matters:
 | Configuration | Total VRAM | Interconnect | 70B Q4 | Notes |
 |---------------|------------|--------------|--------|-------|
 | 2x [[RTX 3090]] | 48 GB | PCIe | ~22 t/s | Popular budget option |
-| 2x [[RTX 4090]] | 48 GB | NVLink Bridge | ~35-40 t/s | Best consumer dual |
-| 2x [[RTX 4090]] | 48 GB | PCIe only | ~25-30 t/s | No NVLink penalty |
-| 2x [[RTX 5090]] | 64 GB | NVLink Bridge | ~50-55 t/s | New dual champion |
+| 2x [[RTX 4090]] | 48 GB | PCIe only | ~25-30 t/s | No NVLink connector |
 | 2x [[RTX 5090]] | 64 GB | PCIe only | ~35-40 t/s | Still very good |
 
-**Key insight:** Consumer [[NVLink]] bridges provide ~112 GB/s, much less than datacenter NVLink (600-900 GB/s), but still 3-4x faster than PCIe for tensor parallelism.
+Of these cards, only the RTX 3090 can also use a compatible two-card [[NVLink]] bridge. The 4090 and 5090 use PCIe. Layer splitting changes what fits; tensor-parallel speed depends on peer transfers, the model and backend, not a fixed bandwidth multiplier.
 
 ---
 
@@ -117,6 +115,21 @@ For those who need more VRAM without going full datacenter:
 
 The [[RTX A6000]] at 48 GB is the sweet spot for running 70B models quantized on a single card without splitting.
 
+### R9700 inference on Linux
+
+[Puget Systems' corrected bare-metal test](https://www.pugetsystems.com/labs/articles/amd-radeon-ai-pro-r9700-dual-gpu-ai-inference-performance/) ran **Qwen3.6-27B** on two Radeon AI PRO R9700s with 500 input and 200 output tokens per request. These are generation rates from that test, not predictions for a 70B model or a long prompt.
+
+| Engine and weight format | How the model used both cards | One request (tok/s) | Eight concurrent requests (aggregate tok/s) |
+|---|---|---:|---:|
+| Stock vLLM 0.20.2, FP8 | Tensor parallel, TP=2 | 15.88 | 156.21 |
+| Tuned vLLM, FP8 | TP=2, without speculative decoding | 32.00 | 198.78 |
+| Same tuned build, FP8 | TP=2 plus multi-token prediction | 62.75 | 320.23 |
+| llama.cpp, Q4_K_M GGUF | Layer split | 23.40 | 56.00 |
+
+The last column sums output across clients; it is **not** the speed one person sees. The tuned vLLM rows isolate the effect of enabling MTP on that build. The llama.cpp comparison changes the quantization as well as the engine. None of these rows measures the gain from buying a second card: that requires a matched one-card baseline. Puget traced its earlier stock-TP failure to the virtualized test setup and demonstrated TP=2 on bare metal.
+
+For a single-card reference, Puget measured **29.1 tok/s** on Llama 3.1 8B FP16 in stock vLLM (one user, 500 input / 500 output tokens). For a matched one-versus-two-card test on a different model, plus the storage and power tradeoffs, see [[LLM Under Your Floorboards#Radeon AI PRO R9700 builds]].
+
 ---
 
 ## 🏭 Datacenter GPUs
@@ -131,7 +144,7 @@ Where serious inference happens:
 | **[[H100]] SXM** | 80 GB | 3350 GB/s | 700W | ~25 t/s | ~50 t/s | $25-40K |
 | **[[H200]]** | 141 GB | 4800 GB/s | 700W | ~30 t/s | ~60 t/s | $30-40K |
 | **[[B200]]** | 192 GB | 8000 GB/s | 1000W | ~50 t/s | ~100 t/s | $45-50K |
-| **[[MI300X]]** | 192 GB | 5200 GB/s | 750W | ~25 t/s* | ~55 t/s | $15-25K |
+| **[[MI300X]]** | 192 GB | 5300 GB/s | 750W | ~25 t/s* | ~55 t/s | $15-25K |
 
 *[[MI300X]] can run 70B on a single GPU due to 192 GB VRAM.
 
@@ -161,11 +174,13 @@ Unified memory architecture allows running models impossible on equivalent VRAM:
 | M2 Max | 32-96 GB | 400 GB/s | ~60 t/s | ~40 t/s | ~18 t/s | ~8 t/s* |
 | M2 Ultra | 64-192 GB | 800 GB/s | ~90 t/s | ~55 t/s | ~25 t/s | ~12 t/s |
 | M3 Max | 36-128 GB | 400 GB/s | ~65 t/s | ~42 t/s | ~20 t/s | ~10 t/s* |
-| **M3 Ultra** | 64-192 GB | 800 GB/s | ~115 t/s | ~70 t/s | ~30 t/s | ~15 t/s |
+| **M3 Ultra** | 96–512 GB at launch | 819 GB/s | ~115 t/s | ~70 t/s | ~30 t/s | ~15 t/s |
 | M4 Max | 36-128 GB | 546 GB/s | ~80 t/s | ~50 t/s | ~25 t/s | ~12 t/s* |
 | **M4 Ultra** | 64-256 GB | ~1 TB/s | Est. 140+ | Est. 85+ | Est. 40+ | Est. 20+ |
 
 *Requires 96+ GB configuration.
+
+Apple's [M3 Ultra announcement](https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/) gives the launch memory range; the [Mac Studio technical specifications](https://support.apple.com/en-us/122211) give memory bandwidth. The OS and GPU share that memory. Vendor capacity figures do not validate the table's token-rate estimates.
 
 **Pros:** Silent operation, 40-80W power draw, can run 70B on consumer hardware
 **Cons:** Slower than equivalent-VRAM NVIDIA cards, limited MLX ecosystem, expensive
@@ -185,8 +200,8 @@ Current v2 lineup (as of 2025):
 | Model | GPUs | GPU VRAM | Largest Model | Est. 70B t/s | Price |
 |-------|------|----------|---------------|--------------|-------|
 | **tinybox red v2** | 4x [[RX 9070 XT]] | 64 GB | 70B Q4 | ~15-20 t/s | $10,000 |
-| **tinybox green v2** | 4x [[RTX PRO 6000]] Blackwell | 384 GB | 405B FP16, 671B Q4 | ~50-60 t/s | $50,000 |
-| **tinybox pro v2** | 8x [[RTX 5090]] | 256 GB | 405B Q4-Q8 | ~40-50 t/s* | $50,000 |
+| **tinybox green v2** | 4x [[RTX PRO 6000]] Blackwell | 384 GB | 405B Q4; 671B Q4 if the exact shards and cache fit | ~50-60 t/s | $50,000 |
+| **tinybox pro v2** | 8x [[RTX 5090]] | 256 GB | 405B Q4 if the exact shards and cache fit | ~40-50 t/s* | $50,000 |
 
 *The pro v2 has a critical caveat - see below.
 
@@ -203,9 +218,9 @@ Current v2 lineup (as of 2025):
 
 **tinybox green v2 Blackwell** ($50,000) - The VRAM king:
 - 384 GB total across 4x 96GB RTX PRO 6000 Blackwell
-- **This is insane VRAM** - runs 405B at FP16 (~200GB) with 180GB headroom
+- 405B at FP16 needs ~810 GB for weights alone. ~203 GB is the raw **4-bit** lower bound, before quantization metadata and runtime allocations.
 - Can run 671B (DeepSeek R1) quantized
-- 96GB per GPU means single-GPU 70B FP16 - no splitting needed
+- 70B at FP16 needs ~140 GB of weights: split across at least two 96 GB cards, or quantize for one.
 - Each PRO 6000: 600W, $8,500 standalone
 - Expect ~50-60 t/s on 70B FP16 (no quantization needed!)
 - Expect ~15-25 t/s on 405B FP16
@@ -438,11 +453,11 @@ The trend: memory bandwidth increasing faster than compute. FP4/FP8 quantization
 | $1,800 | RTX 4090 24GB | 34B Q4, 70B Q2 (bad) | ~20 t/s Q2 |
 | $2,500 | RTX 5090 32GB | 40B Q4, 70B Q3 | ~25-30 t/s Q3 |
 | $4,500 | RTX A6000 48GB | 70B Q4 | ~18-22 t/s |
-| $5,000 | 2x RTX 4090 48GB | 70B Q8 | ~35-40 t/s |
-| $6,000 | 2x RTX 5090 64GB | 70B Q8-FP16 | ~50-55 t/s |
+| $5,000 | 2x RTX 4090, 48 GB aggregate | 70B Q4 | See PCIe estimate above |
+| $6,000 | 2x RTX 5090, 64 GB aggregate | 70B Q4, more room for context | See PCIe estimate above |
 | $10,000 | tinybox red v2 (4x 9070 XT) | 70B Q4 | ~15-20 t/s |
-| $15,000 | Used A100 80GB | 70B FP16 | ~35 t/s |
-| $50,000 | tinybox green v2 (4x PRO 6000) | **405B FP16**, 671B Q4 | ~50-60 t/s |
+| $15,000 | Used A100 80GB | 70B quantized; not FP16 | Depends on quantization |
+| $50,000 | tinybox green v2 (4x PRO 6000) | 405B Q4; check exact 671B Q4 size | ~50-60 t/s |
 | $50,000 | tinybox pro v2 (8x 5090)* | 405B Q4 | ~40-50 t/s |
 | $50,000 | 2x H100 (NVLink) | 110B FP16 | ~80-100 t/s |
 | $150,000+ | 8x H100 DGX | 405B FP16, 671B | ~18-25 t/s (405B) |

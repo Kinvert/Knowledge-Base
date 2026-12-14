@@ -69,6 +69,7 @@ IMUs typically combine multiple sensor types—accelerometers, gyroscopes, and s
 ## 🔗 Related Topics
 
 - [[Sensor Fusion]]
+- [[From IMU Samples to a Vibration Spectrum]] — separate real vibration from aliasing and spectral leakage.
 - [[Kalman Filter]]
 - [[State Estimation]]
 - [[SLAM]]

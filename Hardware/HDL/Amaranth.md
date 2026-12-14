@@ -28,7 +28,7 @@ Practical traits:
 ### Clock domains
 
 - Multiple clock domains can be modelled explicitly.
-- Clock-domain crossing logic is handled via explicit patterns in code and validation.
+- [[Clock Domain Crossing]] explains when a level synchronizer is sufficient and when events, words, or streams need a handshake or FIFO.
 
 ### Ports and interfaces
 

@@ -25,7 +25,7 @@
 
 ## 📌 Key Steps in VO
 
-1. **Feature detection and matching** (e.g., [[ORB]], [[SIFT]], [[FAST]])
+1. **Feature-based front end:** detect and describe with [[ORB]] or [[SIFT]], or track [[Feature Detection#FAST corner detector|FAST corners]] between frames. Direct odometry instead aligns image intensities.
 2. **Motion estimation** (compute relative pose between frames)
 3. **Outlier rejection** (e.g., RANSAC)
 4. **Pose integration** (accumulate motion over time)

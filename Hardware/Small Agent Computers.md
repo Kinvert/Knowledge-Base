@@ -36,6 +36,7 @@ These are **starting allocations, not measured agent benchmarks**. Browser compl
 - An integrated GPU already handles basic display output and may accelerate video. A discrete GPU is not required to render a spreadsheet or keep an API connection open.
 - Ten API requests can overlap on a modest CPU. Ten active browser instances or Excel recalculation jobs are a different workload.
 - A coding-agent harness does not supply working Outlook, Jira, or franchise-management integrations by itself. Authentication, tools, permissions, and application-specific behavior still need implementation.
+- [[Windows Automation]] walks through the other half of that decision: which jobs can use Microsoft Graph or a browser, which need desktop Office, and how to verify an agent's work before it sends anything.
 
 ### Choose the application path before the operating system
 
