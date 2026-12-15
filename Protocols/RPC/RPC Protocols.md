@@ -86,14 +86,14 @@ RPC protocols are widely used in modern software architectures, including client
 ---
 
 ### [[SOAP]] (Simple Object Access Protocol)
-- **Purpose**: XML-based protocol for structured messaging.
+- **Purpose**: Exchange structured [[XML]] messages, including remote calls and replies.
 - **Key Features**:
-  - Built-in error handling and security features.
+  - Standard fault messages. Authentication and encryption require separate mechanisms such as HTTPS or WS-Security.
   - Transport-agnostic (commonly used with HTTP and SMTP).
   - Verbose and heavyweight compared to modern alternatives.
 - **Use Cases**:
   - Enterprise systems.
-  - Applications requiring strict standards and security.
+  - [[RealFlight FlightAxis Link]] exchanges control channels for simulated aircraft state.
 
 ---
 
@@ -144,7 +144,7 @@ RPC protocols are widely used in modern software architectures, including client
 | **JSON-RPC**   | JSON              | HTTP, WebSockets    | Moderate        | Web apps, lightweight APIs         | Simple, human-readable             | Stateless, less efficient         |
 | **XML-RPC**    | XML               | HTTP                | Low             | Legacy systems                     | Widely supported                   | Verbose, slow                    |
 | **Thrift**     | Binary, JSON      | HTTP, TCP           | High            | Cross-language microservices       | Compact, efficient                 | Steeper learning curve            |
-| **SOAP**       | XML               | HTTP, SMTP          | Low             | Enterprise systems                 | Built-in security, error handling  | Verbose, heavyweight             |
+| **SOAP**       | XML               | HTTP, SMTP          | Low             | Enterprise systems, simulation     | Structured faults, extensible headers | Verbose, heavyweight          |
 | **CORBA**      | Binary            | Custom              | Moderate        | Legacy enterprise systems          | Language-agnostic, object support  | Outdated, complex                |
 | **kRPC**       | Binary, JSON      | TCP, WebSockets     | High            | Game development, telemetry        | Lightweight, real-time             | Limited to specific use cases     |
 

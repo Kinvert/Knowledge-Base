@@ -88,10 +88,10 @@ Cloud and web protocols are designed for scalability, interoperability, and secu
 ---
 
 ### [[SOAP]] (Simple Object Access Protocol)
-- **Purpose**: XML-based protocol for structured messaging.
+- **Purpose**: Exchange structured messages in an [[XML]] envelope.
 - **Key Features**:
   - Operates over HTTP, SMTP, or other transport protocols.
-  - Built-in error handling and security features.
+  - Standard fault messages; transport security requires a separate mechanism such as [[HTTPS]].
   - Verbose compared to REST and GraphQL.
 - **Use Cases**:
   - Enterprise systems.
@@ -187,7 +187,7 @@ Cloud and web protocols are designed for scalability, interoperability, and secu
 | **HTTPS**       | Secure HTTP         | TCP+TLS       | Secure, widely adopted             | Higher resource usage             | Secure web communication          |
 | **REST**        | API Architecture    | HTTP          | Simple, resource-based             | Stateless, no built-in schema     | Web APIs, microservices           |
 | **GraphQL**     | Query Language      | HTTP          | Flexible, efficient data fetching  | Complex setup                    | Modern APIs, real-time apps       |
-| **SOAP**        | XML Messaging       | HTTP/SMTP     | Built-in security, error handling  | Verbose, heavyweight             | Enterprise systems, legacy apps   |
+| **SOAP**        | XML Messaging       | HTTP/SMTP     | Structured faults, extensible headers | Verbose, heavyweight          | Enterprise systems, legacy apps   |
 | **WebSockets**  | Full-Duplex         | TCP           | Real-time, persistent connection   | Requires custom implementation    | Chat, real-time notifications     |
 | **gRPC**        | RPC Framework       | HTTP/2        | High performance, streaming        | Requires Protobuf knowledge       | Microservices, cloud-native apps  |
 | **AMQP**        | Message Queuing     | TCP           | Reliable, platform-independent     | Complex setup                    | Message brokers, event-driven apps|

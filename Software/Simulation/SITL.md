@@ -7,7 +7,7 @@
 ## What SITL is and is not
 
 - **SITL**: flight stack code runs on host software, usually the same machine or LAN, and communicates with simulator worlds over MAVLink/adapter interfaces.
-- **HITL** / **HIL**: normal autopilot firmware executes on real hardware, with the simulator providing sensor/state feedback and timing context.
+- **[[HIL]] / HITL**: firmware runs on a physical controller. The simulator supplies feedback; the injection point determines which sensor and driver paths are tested.
 - **Replay/recorded playback**: logs drive replays without running full dynamics in real time.
 
 PX4 describes SITL as running the flight stack on computer and HITL as simulation firmware on real flight-controller hardware; both are part of the same safety-first simulation ladder.[^px4-sim]
@@ -28,6 +28,7 @@ This is the route when you want to change stack code, tune params, or test missi
 ### Typical stack entry points
 
 - `ArduPilot`: `sim_vehicle.py` plus simulator backends (`XPlane`, `Webots`, etc.), with GCS bridging via TCP/UDP and optional multiple ground stations.[^ardupilot-sitl]
+- [[RealFlight FlightAxis Link]]: RealFlight runs the physics and returns state over [[SOAP]]. The `flightaxis` backend passes simulated actuator outputs back to the aircraft; the ground station uses a separate [[MAVLink]] connection.
 - `PX4`: unified SITL launcher paths (`make px4_sitl ...` in older workflows, plus container/prebuilt flows), with Gazebo/jMAVSim style simulators depending on the target.[^px4-sitl-index][^px4-prebuilt]
 
 ---

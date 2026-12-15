@@ -32,6 +32,7 @@ Many simulation environments support plugins, sensors, cameras, depth data, and 
 - Robotics prototyping and debugging  
 - Sim-to-Real transfer  
 - Sensor simulation (Lidar, camera, IMU)  
+- Controller testing: [[SITL]] runs the controller on a host; [[HIL]] puts the target board in the loop. [[RealFlight FlightAxis Link]] shows how a simulator exchanges channel commands and aircraft state.
 - Physics-based data generation for vision or SLAM  
 - Multi-agent coordination and emergent behavior studies  
 

@@ -57,7 +57,7 @@ Serialization protocols vary in terms of performance, size efficiency, human rea
 - **Use Cases**:
   - Legacy systems.
   - Document storage.
-  - SOAP-based web services.
+  - [[SOAP]] envelopes and application data, including [[RealFlight FlightAxis Link]].
 
 ---
 

@@ -197,6 +197,7 @@ When not possible (e.g., GUI-bound or networked sims), label contract support as
 | [[JSBSim]] | Yes via C++ property/command flow | Yes via scripted outputs (`FGOutput`) | Yes via init/script flow | High (headless batch) | High |
 | [[FlightGear]] | Yes via native/generic controls | Yes via property tree / protocol streams | Partial (launcher/state scripts) | Medium (external protocol + renderer coupling) | Medium |
 | [[X-Plane]] | Yes via XPLM dataref APIs and commands | Yes via `DataAccess` | Yes via flight-loop + plane init APIs | Medium (callback timing, plugin/thread limits) | Medium-High |
+| [[RealFlight FlightAxis Link]] | Yes, selected RC channels via SOAP | Yes, aircraft state and physics timestamp in the reply | `ResetAircraft` repositions the model; no seeded reset established | Non-deterministic bridge; a reply is not a fixed step | Medium for interactive tests, low for fixed-step batches |
 | [[Microsoft Flight Simulator]] | Yes via SimConnect client API (`Open`, `Request`, `Transmit`, data/events) | Yes via SimConnect data requests and events | Partial/experimental. Out-of-process clients are feasible; no documented step/reset RL contract | Medium-High (API exists; threading/design constraints) | Medium |
 | [[ClearView RC Flight Simulator]] | No public programmatic control API found | No public state API found | Unclear/no documented API | Low (GUI-bound assumptions) | Low |
 | [[CRRCSim]] | CLI/input and source-level integration possible | Source-level state possible only via code coupling | Source-level init exists; no standardized env API | Medium-Low (legacy) | Medium-Low |
@@ -218,7 +219,7 @@ The table is not a pass/fail verdict; it is a wrapper-cost indicator.
 
 ### B) IPC adapter (protocol bridge)
 
-- Example candidates: [[FlightGear]] external protocol, X-Plane web bridge.
+- Example candidates: [[FlightGear]] external protocol, [[X-Plane]] web bridge, [[RealFlight FlightAxis Link]] request/reply loop.
 - Works with separate process boundaries.
 - Requires strict sequence IDs/timestamp checks and drift handling.
 
